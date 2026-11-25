@@ -85,7 +85,7 @@ console.log(result.Body.toString());
 
 ## Example
 
-You can find examples in the `test` directory of the [github repository](https://github.com/qarnot/qarnot-sdk-nodejs)
+You can find examples in the `test/integration` directory of the [github repository](https://github.com/qarnot/qarnot-sdk-nodejs)
 
 ## Contributions
 

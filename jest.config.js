@@ -5,20 +5,31 @@ module.exports = {
   // The directory where Jest should output its coverage files
   coverageDirectory: 'coverage',
 
+  // Files for which coverage is collected, whichever project runs
+  collectCoverageFrom: ['index.js', 'lib/**/*.js'],
+
   // An object that configures minimum threshold enforcement for coverage results
   coverageThreshold: {
-    // NOTE: those thresholds should never be lowered, also we are aware the coverage is ridiculous (technical debt)
+    // NOTE: those thresholds should never be lowered
     global: {
-      statements: 70,
-      branches: 44,
-      functions: 61,
-      lines: 75,
+      statements: 90,
+      branches: 90,
+      functions: 90,
+      lines: 90,
     },
   },
 
-  // The test environment that will be used for testing
-  testEnvironment: 'node',
-
-  // The glob patterns Jest uses to detect test files
-  testMatch: ['**/test/*.test.js'],
+  // Unit tests run without network nor credentials; integration tests call the real API (test/integration/config_test.js)
+  projects: [
+    {
+      displayName: 'unit',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/test/unit/*.test.js'],
+    },
+    {
+      displayName: 'integration',
+      testEnvironment: 'node',
+      testMatch: ['<rootDir>/test/integration/*.test.js'],
+    },
+  ],
 };

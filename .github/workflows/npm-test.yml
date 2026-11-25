@@ -15,4 +15,5 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      - run: npm run test:unit
       # - run: npm test TODO: waiting for secret to contact api.qarnot.com

@@ -1,4 +1,4 @@
-const QarnotSDK = require('../index');
+const QarnotSDK = require('../../index');
 const config = require('./config_test');
 
 const qarnot = new QarnotSDK(config);
@@ -81,20 +81,73 @@ describe('Tasks', function () {
       expect(deletedTask).toBeUndefined();
     }
   });
+});
 
-  // eslint-disable-next-line jest/no-commented-out-tests
-  // test('Can run a task', async function() {
-  //   this.timeout(3 * 60 * 1000);
-  //   const task = await Qarnot.tasks.run({
-  //     name: 'helloworld',
-  //     profile: 'docker-batch',
-  //     instanceCount: 1,
-  //     constants: [
-  //       {
-  //         key: 'DOCKER_CMD',
-  //         value: 'echo hello world from node ${INSTANCE_ID}!',
-  //       },
-  //     ],
-  //   });
-  // });
+describe('Tasks soft cancellation', function () {
+  const cancellationReason = 'Soft cancellation from nodejs SDK tests';
+  const cancellationStates = [
+    'pending',
+    'partiallyShuttingDown',
+    'shuttingDown',
+    'partiallyUploadingResults',
+    'uploadingResults',
+    'success',
+    'failure',
+    'ignored',
+    'superseded',
+  ];
+  let softCancelledTaskUuid;
+
+  beforeAll(async function () {
+    const task = await qarnot.tasks.submit({
+      name: 'soft-cancellation',
+      profile: 'docker-batch',
+      instanceCount: 1,
+      constants: [
+        {
+          key: 'DOCKER_CMD',
+          value: 'sleep 600',
+        },
+      ],
+    });
+    softCancelledTaskUuid = task.uuid;
+  });
+
+  afterAll(async function () {
+    if (softCancelledTaskUuid) {
+      await qarnot.tasks.delete(softCancelledTaskUuid);
+    }
+  });
+
+  test('Has no cancellation requests before abort', async function () {
+    const cancellationRequests = await qarnot.tasks.getCancellationRequests(softCancelledTaskUuid);
+    expect(cancellationRequests).toStrictEqual([]);
+  });
+
+  test('Can soft abort a task', async function () {
+    await qarnot.tasks.abort(softCancelledTaskUuid, {
+      cancellationMode: 'soft',
+      cancellationReason,
+      globalCancellationCommand: 'echo bye',
+      cancellationCommandTimeoutSec: 60,
+    });
+    const task = await qarnot.tasks.get(softCancelledTaskUuid);
+    expect(task.state).toMatch(/PendingCancel|Cancelled/);
+  });
+
+  test('Can list cancellation requests', async function () {
+    const cancellationRequests = await qarnot.tasks.getCancellationRequests(softCancelledTaskUuid);
+    expect(cancellationRequests).toHaveLength(1);
+    const [cancellationRequest] = cancellationRequests;
+    expect(cancellationRequest).toMatchObject({
+      taskUuid: softCancelledTaskUuid,
+      cancellationMode: 'soft',
+      cancellationReason,
+      triggeredAt: expect.any(String),
+    });
+    expect(cancellationStates).toContain(cancellationRequest.cancellationState);
+    expect(cancellationRequest.shutdownCommands).toEqual(
+      expect.arrayContaining([expect.objectContaining({ scope: 'global', commandValue: 'echo bye' })])
+    );
+  });
 });

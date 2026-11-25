@@ -1,4 +1,4 @@
-const QarnotSDK = require('../index');
+const QarnotSDK = require('../../index');
 const config = require('./config_test');
 
 const qarnot = new QarnotSDK(config);

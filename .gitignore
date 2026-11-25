@@ -3,4 +3,4 @@ coverage
 node_modules
 doc
 sync_doc.sh
-test/config_test.js
+test/integration/config_test.js

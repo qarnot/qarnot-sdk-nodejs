@@ -1,6 +1,6 @@
 {
   "name": "@qarnot/sdk",
-  "version": "1.19.1",
+  "version": "1.20.0",
   "description": "SDK for Qarnot REST API",
   "public": true,
   "authors": [
@@ -21,6 +21,8 @@
     "doc": "jsdoc lib/** -d doc -R README.md -t ./node_modules/docdash",
     "lint": "eslint --fix . && prettier --write './**/*.js'",
     "test": "NODE_ENV=test jest --runInBand --testTimeout 10000",
+    "test:unit": "npm run test -- --selectProjects unit",
+    "test:integration": "npm run test -- --selectProjects integration",
     "coverage": "npm run test -- --coverage"
   },
   "license": "Apache-2.0",
