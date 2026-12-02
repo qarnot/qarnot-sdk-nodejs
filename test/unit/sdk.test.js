@@ -6,6 +6,7 @@ const Job = require('../../lib/resources/Job');
 const Organization = require('../../lib/resources/Organization');
 const Pool = require('../../lib/resources/Pool');
 const Profile = require('../../lib/resources/Profile');
+const Scheduler = require('../../lib/resources/Scheduler');
 const Task = require('../../lib/resources/Task');
 const User = require('../../lib/resources/User');
 
@@ -64,6 +65,7 @@ describe('QarnotSDK - constructor()', () => {
     expect(sdk.jobs).toBeInstanceOf(Job);
     expect(sdk.hardwareConstraints).toBeInstanceOf(HardwareConstraint);
     expect(sdk.organization).toBeInstanceOf(Organization);
+    expect(sdk.scheduler).toBeInstanceOf(Scheduler);
     expect(sdk.profiles.httpClient).toBe(sdk.httpClient);
     expect(sdk.tasks.httpClient).toBe(sdk.httpClient);
     expect(sdk.user.httpClient).toBe(sdk.httpClient);
@@ -71,6 +73,7 @@ describe('QarnotSDK - constructor()', () => {
     expect(sdk.jobs.httpClient).toBe(sdk.httpClient);
     expect(sdk.hardwareConstraints.httpClient).toBe(sdk.httpClient);
     expect(sdk.organization.httpClient).toBe(sdk.httpClient);
+    expect(sdk.scheduler.httpClient).toBe(sdk.httpClient);
   });
 
   it('exposes the buckets on the user and the config', () => {
